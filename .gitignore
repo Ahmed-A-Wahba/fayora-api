@@ -42,3 +42,11 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# .NET Build outputs
+Fayora.Api/bin/
+Fayora.Api/obj/
+*.user
+*.suo
+.vs/
+
