@@ -32,6 +32,7 @@ export class CheckoutComponent {
   readonly cardNumber = signal('');
   readonly cardExpiry = signal('');
   readonly cardCvv = signal('');
+  readonly phoneNumber = signal('');
 
   readonly isLoading = signal(false);
   readonly isSuccess = signal(false);
@@ -83,13 +84,22 @@ export class CheckoutComponent {
   submitPayment(): void {
     this.errorMessage.set(null);
     const bookingData = this.booking();
+
+    // Validate phone number
+    const phone = this.phoneNumber().trim();
+    if (!phone || phone.length < 10) {
+      this.errorMessage.set('برجاء إدخال رقم هاتف صحيح (10 أرقام على الأقل).');
+      return;
+    }
+
     this.isLoading.set(true);
 
     // Step 1: Create booking in the backend
     this.tripService.createBooking(
       bookingData.tripId,
       bookingData.date,
-      bookingData.travelers
+      bookingData.travelers,
+      phone
     ).subscribe({
       next: (bookingResponse) => {
         // Step 2: Initiate PayMob payment with the booking ID

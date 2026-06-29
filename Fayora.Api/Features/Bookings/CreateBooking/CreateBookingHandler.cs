@@ -34,6 +34,7 @@ public class CreateBookingHandler : IRequestHandler<CreateBookingCommand, Create
             TripId = request.TripId,
             Date = request.Date,
             Travelers = request.Travelers,
+            PhoneNumber = request.PhoneNumber,
             TotalPrice = totalPrice,
             Status = "Pending",
             CreatedAt = DateTime.UtcNow

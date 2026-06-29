@@ -29,7 +29,7 @@ public class PayMobClient
         }
     }
 
-    public async Task<string> InitiatePaymentAsync(decimal amount, string bookingId, string paymentMethod, CancellationToken cancellationToken = default)
+    public async Task<string> InitiatePaymentAsync(decimal amount, string bookingId, string paymentMethod, string phoneNumber, CancellationToken cancellationToken = default)
     {
         // Step 1: Authentication Token
         var authResponse = await _httpClient.PostAsJsonAsync(
@@ -79,7 +79,7 @@ public class PayMobClient
                     first_name = "Fayora",
                     street = "NA",
                     building = "NA",
-                    phone_number = "+201000000000",
+                    phone_number = string.IsNullOrWhiteSpace(phoneNumber) ? "+201000000000" : phoneNumber,
                     shipping_method = "NA",
                     postal_code = "NA",
                     city = "Faiyum",

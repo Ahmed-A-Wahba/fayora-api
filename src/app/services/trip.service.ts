@@ -197,10 +197,10 @@ export class TripService {
   }
 
   // ─── PayMob Integration ────────────────────────────────────────────
-  createBooking(tripId: string, date: string, travelers: number) {
+  createBooking(tripId: string, date: string, travelers: number, phoneNumber: string) {
     return this.http.post<{ bookingId: string; totalPrice: number; status: string }>(
       `${API_BASE}/bookings`,
-      { tripId, date, travelers }
+      { tripId, date, travelers, phoneNumber }
     );
   }
 

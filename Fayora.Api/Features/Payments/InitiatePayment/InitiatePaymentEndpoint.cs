@@ -38,6 +38,7 @@ public class InitiatePaymentEndpoint : IEndpoint
                     booking.TotalPrice, 
                     booking.Id.ToString(), 
                     request.PaymentMethod,
+                    booking.PhoneNumber,
                     cancellationToken);
 
                 var iframeId = configuration["PayMob:IframeId"] ?? "885746"; // Default/Fallback test iframe ID
