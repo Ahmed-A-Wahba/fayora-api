@@ -73,11 +73,24 @@
           </div>
 
           <!-- Final CTA -->
-          <button type="button" class="pay-submit-btn" (click)="submitPayment()">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="btn-lock-icon">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            <span>إتمام الدفع</span>
+          @if (errorMessage()) {
+            <div class="checkout-error-msg">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              {{ errorMessage() }}
+            </div>
+          }
+          <button type="button" class="pay-submit-btn" (click)="submitPayment()" [disabled]="isLoading()">
+            @if (isLoading()) {
+              <span class="btn-spinner"></span>
+              <span>جارٍ معالجة الطلب...</span>
+            } @else {
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="btn-lock-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>إتمام الدفع عبر PayMob</span>
+            }
           </button>
 
           <p class="terms-warning">
@@ -261,6 +274,40 @@
 
       <p class="success-redirect-note">سيتم توجيهك إلى الصفحة الرئيسية تلقائياً خلال ثوانٍ...</p>
       <a routerLink="/" class="success-home-btn" (click)="isSuccess.set(false)">الذهاب للملف الرئيسي الآن</a>
+    </div>
+  </div>
+}
+
+<!-- PayMob Payment iFrame Modal -->
+@if (showPayMobIframe()) {
+  <div class="paymob-overlay" (click)="closePayMobIframe()">
+    <div class="paymob-modal" (click)="$event.stopPropagation()">
+      <div class="paymob-modal-header">
+        <span class="paymob-title">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          الدفع الآمن عبر PayMob
+        </span>
+        <button class="paymob-close-btn" (click)="closePayMobIframe()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <iframe
+        [src]="payMobIframeUrl()"
+        class="paymob-iframe"
+        frameborder="0"
+        allow="payment"
+        title="PayMob Payment Gateway">
+      </iframe>
+      <div class="paymob-modal-footer">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        بياناتك محمية بالكامل — تشفير SSL 256-bit
+      </div>
     </div>
   </div>
 }

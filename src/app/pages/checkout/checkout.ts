@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { TripService } from '../../services/trip.service';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-checkout',
@@ -14,10 +15,11 @@ import { FormsModule } from '@angular/forms';
 export class CheckoutComponent {
   private readonly tripService = inject(TripService);
   private readonly router = inject(Router);
+  private readonly sanitizer = inject(DomSanitizer);
 
   // Active booking cart state
   readonly booking = this.tripService.currentBooking;
-  
+
   // Load trip information based on booking state
   readonly trip = computed(() => {
     const bookingCart = this.booking();
@@ -30,19 +32,23 @@ export class CheckoutComponent {
   readonly cardNumber = signal('');
   readonly cardExpiry = signal('');
   readonly cardCvv = signal('');
-  
+
+  readonly isLoading = signal(false);
   readonly isSuccess = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+
+  // PayMob iframe state
+  readonly showPayMobIframe = signal(false);
+  readonly payMobIframeUrl = signal<SafeResourceUrl | null>(null);
 
   selectPaymentMethod(method: 'card' | 'wallet'): void {
     this.paymentMethod.set(method);
   }
 
-  // Formatting helper for Card Number
   onCardNumberInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    let value = input.value.replace(/\D/g, ''); // strip non-digits
-    value = value.substring(0, 16); // max 16 digits
-    // Format as 0000 0000 0000 0000
+    let value = input.value.replace(/\D/g, '');
+    value = value.substring(0, 16);
     const parts = [];
     for (let i = 0; i < value.length; i += 4) {
       parts.push(value.substring(i, i + 4));
@@ -52,11 +58,10 @@ export class CheckoutComponent {
     input.value = formatted;
   }
 
-  // Formatting helper for Expiry Date
   onExpiryInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    let value = input.value.replace(/\D/g, ''); // strip non-digits
-    value = value.substring(0, 4); // max 4 digits
+    let value = input.value.replace(/\D/g, '');
+    value = value.substring(0, 4);
     if (value.length > 2) {
       const formatted = value.substring(0, 2) + '/' + value.substring(2);
       this.cardExpiry.set(formatted);
@@ -67,7 +72,6 @@ export class CheckoutComponent {
     }
   }
 
-  // Formatting helper for CVV
   onCvvInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     let value = input.value.replace(/\D/g, '');
@@ -77,17 +81,49 @@ export class CheckoutComponent {
   }
 
   submitPayment(): void {
-    if (this.paymentMethod() === 'card') {
-      if (!this.cardName() || this.cardNumber().replace(/\s/g, '').length < 16 || this.cardExpiry().length < 5 || this.cardCvv().length < 3) {
-        alert('برجاء إدخال بيانات بطاقة الائتمان كاملة وبشكل صحيح.');
-        return;
+    this.errorMessage.set(null);
+    const bookingData = this.booking();
+    this.isLoading.set(true);
+
+    // Step 1: Create booking in the backend
+    this.tripService.createBooking(
+      bookingData.tripId,
+      bookingData.date,
+      bookingData.travelers
+    ).subscribe({
+      next: (bookingResponse) => {
+        // Step 2: Initiate PayMob payment with the booking ID
+        this.tripService.initiatePayment(bookingResponse.bookingId, this.paymentMethod()).subscribe({
+          next: (paymentResponse) => {
+            this.isLoading.set(false);
+            // Open PayMob iframe in a modal overlay
+            const safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(paymentResponse.iframeUrl);
+            this.payMobIframeUrl.set(safeUrl);
+            this.showPayMobIframe.set(true);
+          },
+          error: (err) => {
+            this.isLoading.set(false);
+            this.errorMessage.set('حدث خطأ أثناء تهيئة الدفع. يرجى المحاولة مرة أخرى.');
+            console.error('Payment initiation error:', err);
+          }
+        });
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        this.errorMessage.set('حدث خطأ أثناء إنشاء الحجز. يرجى المحاولة مرة أخرى.');
+        console.error('Booking creation error:', err);
       }
-    }
-    
-    // Simulate successful payment
+    });
+  }
+
+  closePayMobIframe(): void {
+    this.showPayMobIframe.set(false);
+    this.payMobIframeUrl.set(null);
+  }
+
+  onPaymentSuccess(): void {
+    this.showPayMobIframe.set(false);
     this.isSuccess.set(true);
-    
-    // Auto redirect to home after 4 seconds
     setTimeout(() => {
       this.isSuccess.set(false);
       this.router.navigate(['/']);

@@ -1,4 +1,8 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { catchError, of } from 'rxjs';
+
+const API_BASE = 'http://localhost:5176/api';
 
 export interface Trip {
   id: string;
@@ -10,8 +14,8 @@ export interface Trip {
   category: 'day-trip' | 'multi-day';
   cardImage: string;
   favImage: string;
-  tag?: string; // e.g. "شائع", "مختارة", "الأكثر طلباً"
-  tagColor?: string; // e.g. "gold", "gray", "blue"
+  tag?: string;
+  tagColor?: string;
   organizer?: {
     name: string;
     avatar: string;
@@ -32,106 +36,49 @@ export interface BookingState {
   totalPrice: number;
 }
 
+interface ApiTrip {
+  id: string;
+  title: string;
+  location: string;
+  duration: string;
+  priceUsd: number;
+  priceEgp: number;
+  category: string;
+  cardImage: string;
+  favImage: string;
+  tag?: string;
+  tagColor?: string;
+  organizerName?: string;
+  organizerAvatar?: string;
+  organizerBadge?: string;
+  description?: string;
+  features?: string[];
+  reviewsCount: number;
+  rating: number;
+}
+
+interface TripsResponse {
+  items: ApiTrip[];
+  pageNumber: number;
+  pageSize: number;
+  totalCount: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class TripService {
-  // Trip Database
-  private readonly tripsList = signal<Trip[]>([
-    {
-      id: 'tunis-village',
-      title: 'رحلة واحة الاسترخاء في قرية تونس',
-      location: 'قرية تونس، بحيرة قارون',
-      duration: 'يوم واحد',
-      priceUsd: 35,
-      priceEgp: 2500,
-      category: 'day-trip',
-      cardImage: 'images/tunis_village_card-e8d057.png',
-      favImage: 'images/tunis_village_hero-442b42.png',
-      tag: 'مختارة',
-      tagColor: 'gray',
-      organizer: {
-        name: 'ليلى',
-        avatar: 'images/layla_guide-56586a.png',
-        badge: 'منظم متميز'
-      },
-      description: 'استمتع بتجربة فريدة في قلب قرية تونس بالفيوم، حيث تلتقي العمارة الريفية الأصيلة بالمناظر الخلابة لبحيرة قارون. تم تصميم هذه الرحلة لتمنحك الصفاء والهدوء بعيداً عن صخب المدينة. ستكتشف جمال الفخار اليدوي، وتستمتع بوجبات ريفية طازجة، وتقيم في منزل ريفي يجمع بين الأصالة والراحة الحديثة.',
-      features: ['واي فاي سريع', 'حمام سباحة خاص', 'وجبات ريفية جاهزة', 'تكييف هواء'],
-      reviewsCount: 148,
-      rating: 4.9
-    },
-    {
-      id: 'wadi-el-hitan',
-      title: 'رحلة عبر الزمن في وادي الحيتان',
-      location: 'وادي الحيتان، موقع اليونسكو',
-      duration: 'يومان',
-      priceUsd: 90,
-      priceEgp: 850,
-      category: 'multi-day',
-      cardImage: 'images/wadi_el_hitan_card-6f6f9a.png',
-      favImage: 'images/wadi_el_hitan-56586a.png',
-      tag: 'الأكثر طلباً',
-      tagColor: 'blue',
-      organizer: {
-        name: 'أحمد',
-        avatar: 'images/layla_guide-56586a.png', // Reusing guide image
-        badge: 'مرشد جيولوجي محترف'
-      },
-      description: 'رحلة سفاري وتخييم استثنائية في وادي الحيتان، محمية اليونسكو الطبيعية بالفيوم. سنستكشف هياكل الحيتان المتحجرة التي تعود لملايين السنين، ونسير بين تشكيلات الصخور الصحراوية الفريدة، ثم نقضي ليلة تحت سماء مرصعة بالنجوم اللامعة في تجربة تخييم بدوية أصيلة تشمل وجبات مشوية على الحطب.',
-      features: ['خيام تخييم مجهزة', 'وجبات بدوية تقليدية', 'مرشد سياحي مختص', 'انتقالات دفع رباعي'],
-      reviewsCount: 96,
-      rating: 4.8
-    },
-    {
-      id: 'magic-lake',
-      title: 'سفاري ومغامرات بحيرة السحر',
-      location: 'وادي الريان، الفيوم',
-      duration: 'يوم واحد',
-      priceUsd: 45,
-      priceEgp: 1200,
-      category: 'day-trip',
-      cardImage: 'images/magic_lake_card-e8d057.png',
-      favImage: 'images/magic_lake-56586a.png',
-      tag: 'شائع',
-      tagColor: 'gold',
-      organizer: {
-        name: 'كريم',
-        avatar: 'images/layla_guide-56586a.png',
-        badge: 'قائد مغامرات'
-      },
-      description: 'انضم إلينا في سفاري إثارة وتشويق إلى بحيرة السحر الخلابة المحاطة بالكثبان الرملية الذهبية في وادي الريان. تتضمن الرحلة التزلج على الرمال (Sandboarding)، ركوب سيارات الدفع الرباعي المثيرة، السباحة في البحيرة، والجلوس حول نار المخيم لشرب الشاي البدوي والاستمتاع بغروب الشمس الساحر.',
-      features: ['أدوات التزلج على الرمال', 'سيارات دفع رباعي', 'شاي بدوي وضيافة', 'تصوير فوتوغرافي'],
-      reviewsCount: 215,
-      rating: 4.9
-    },
-    {
-      id: 'qarun-lake',
-      title: 'غروب الشمس في بحيرة قارون',
-      location: 'بحيرة قارون، الفيوم',
-      duration: 'يوم واحد',
-      priceUsd: 25,
-      priceEgp: 600,
-      category: 'day-trip',
-      cardImage: 'images/qarun_lake-56586a.png',
-      favImage: 'images/qarun_lake-56586a.png',
-      tag: 'هدوء ورخاء',
-      tagColor: 'gray',
-      organizer: {
-        name: 'ياسمين',
-        avatar: 'images/layla_guide-56586a.png',
-        badge: 'منسق رحلات هادئة'
-      },
-      description: 'جولة استرخاء مثالية على ضفاف بحيرة قارون التاريخية. تشمل جولة بالقارب الفلوكة التقليدي وقت الغروب لالتقاط أجمل الصور الساحرة، يتبعها عشاء سمك طازج في أحد المطاعم المطلة على البحيرة مع أجواء ريفية شرقية دافئة.',
-      features: ['جولة فلوكة خاصة', 'عشاء مأكولات بحرية', 'جلسة ريفية على البحيرة', 'انتقالات مريحة'],
-      reviewsCount: 74,
-      rating: 4.7
-    }
-  ]);
+  private readonly http = inject(HttpClient);
 
-  // Favorites state (Set of trip IDs)
-  private readonly favoritesSet = signal<Set<string>>(new Set(['tunis-village', 'wadi-el-hitan', 'magic-lake']));
+  // Trip list state — starts empty, populated from API
+  private readonly tripsList = signal<Trip[]>([]);
+  readonly isLoading = signal(true);
+
+  // Favorites state (Set of trip IDs) — stored in localStorage
+  private readonly favoritesSet = signal<Set<string>>(new Set());
 
   constructor() {
+    // Restore favorites from localStorage
     if (typeof window !== 'undefined' && window.localStorage) {
       const stored = localStorage.getItem('fayora_favorites');
       if (stored) {
@@ -143,9 +90,56 @@ export class TripService {
         }
       }
     }
+
+    // Load trips from the backend API
+    this.loadTripsFromApi();
   }
 
-  // Active Booking details state (default to tunis-village)
+  private loadTripsFromApi(category?: string, searchQuery?: string, page = 1, pageSize = 20): void {
+    this.isLoading.set(true);
+
+    let params: Record<string, string> = { pageNumber: String(page), pageSize: String(pageSize) };
+    if (category && category !== 'all') params['category'] = category;
+    if (searchQuery) params['searchQuery'] = searchQuery;
+
+    const queryString = new URLSearchParams(params).toString();
+
+    this.http.get<TripsResponse>(`${API_BASE}/trips?${queryString}`)
+      .pipe(catchError(() => of(null)))
+      .subscribe(response => {
+        if (response) {
+          this.tripsList.set(response.items.map(this.mapApiTrip));
+        }
+        this.isLoading.set(false);
+      });
+  }
+
+  private mapApiTrip(t: ApiTrip): Trip {
+    return {
+      id: t.id,
+      title: t.title,
+      location: t.location,
+      duration: t.duration,
+      priceUsd: t.priceUsd,
+      priceEgp: t.priceEgp,
+      category: t.category as 'day-trip' | 'multi-day',
+      cardImage: t.cardImage,
+      favImage: t.favImage,
+      tag: t.tag,
+      tagColor: t.tagColor,
+      organizer: t.organizerName ? {
+        name: t.organizerName,
+        avatar: t.organizerAvatar ?? '',
+        badge: t.organizerBadge ?? ''
+      } : undefined,
+      description: t.description,
+      features: t.features,
+      reviewsCount: t.reviewsCount,
+      rating: t.rating
+    };
+  }
+
+  // Active Booking details state
   private readonly activeBooking = signal<BookingState>({
     tripId: 'tunis-village',
     date: '2026-10-14',
@@ -157,7 +151,7 @@ export class TripService {
 
   // Selectors
   readonly trips = this.tripsList.asReadonly();
-  
+
   readonly favorites = computed(() => {
     return this.tripsList().filter(trip => this.favoritesSet().has(trip.id));
   });
@@ -173,7 +167,7 @@ export class TripService {
       updated.add(tripId);
     }
     this.favoritesSet.set(updated);
-    
+
     if (typeof window !== 'undefined' && window.localStorage) {
       localStorage.setItem('fayora_favorites', JSON.stringify(Array.from(updated)));
     }
@@ -186,13 +180,12 @@ export class TripService {
   updateBooking(booking: Partial<BookingState>): void {
     const current = this.activeBooking();
     const updated = { ...current, ...booking };
-    
-    // Recalculate price details dynamically based on travelers and selected trip price
+
     const trip = this.tripsList().find(t => t.id === updated.tripId);
     if (trip) {
       const basePrice = trip.priceEgp;
       updated.accommodationPrice = basePrice * updated.travelers;
-      updated.serviceFee = Math.round(updated.accommodationPrice * 0.15); // 15% service fee
+      updated.serviceFee = Math.round(updated.accommodationPrice * 0.15);
       updated.totalPrice = updated.accommodationPrice + updated.serviceFee;
     }
 
@@ -201,5 +194,20 @@ export class TripService {
 
   getTripById(id: string): Trip | undefined {
     return this.tripsList().find(trip => trip.id === id);
+  }
+
+  // ─── PayMob Integration ────────────────────────────────────────────
+  createBooking(tripId: string, date: string, travelers: number) {
+    return this.http.post<{ bookingId: string; totalPrice: number; status: string }>(
+      `${API_BASE}/bookings`,
+      { tripId, date, travelers }
+    );
+  }
+
+  initiatePayment(bookingId: string, paymentMethod: string) {
+    return this.http.post<{ paymentKey: string; iframeUrl: string }>(
+      `${API_BASE}/payments/initiate`,
+      { bookingId, paymentMethod }
+    );
   }
 }
