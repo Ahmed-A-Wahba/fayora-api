@@ -18,6 +18,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/checkout/checkout').then(m => m.CheckoutComponent)
   },
   {
+    path: 'about',
+    loadComponent: () => import('./pages/about/about').then(m => m.AboutComponent)
+  },
+  {
     path: 'contact',
     loadComponent: () => import('./pages/contact/contact').then(m => m.ContactComponent)
   },

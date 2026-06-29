@@ -1,0 +1,110 @@
+<!-- Hero Section -->
+<section class="about-hero">
+  <div class="hero-badge-pill">منذ ٢٠٢٢</div>
+  <h1 class="about-hero-title">من نحن</h1>
+  <p class="about-hero-subtitle">
+    فيورا هي منصة سياحية متخصصة في اكتشاف جمال الفيوم — محافظة مصرية تجمع بين عراقة التاريخ
+    وروعة الطبيعة وعمق الثقافة. مهمتنا هي تمكين كل مسافر من تجربة الفيوم بشكل أصيل وآمن ولا يُنسى.
+  </p>
+
+  <!-- Hero Image -->
+  <div class="hero-image-frame">
+    <img src="images/wadi_el_hitan-56586a.png" alt="وادي الحيتان - الفيوم" class="hero-about-img">
+    <div class="hero-img-overlay"></div>
+    <div class="hero-img-label">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path fill-rule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" clip-rule="evenodd" />
+      </svg>
+      وادي الحيتان، الفيوم
+    </div>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<section class="stats-section">
+  <div class="stats-grid">
+    @for (stat of stats; track stat.label) {
+      <div class="stat-item">
+        <span class="stat-value">{{ stat.value }}</span>
+        <span class="stat-label">{{ stat.label }}</span>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Our Values Section -->
+<section class="values-section">
+  <div class="section-heading">
+    <h2 class="section-title">قيمنا ومبادئنا</h2>
+    <p class="section-subtitle">نؤمن أن السياحة المسؤولة تبدأ من الشغف والالتزام بالجودة</p>
+  </div>
+  <div class="values-grid">
+    @for (v of values; track v.title) {
+      <div class="value-card">
+        <div class="value-icon-bubble">
+          <span class="value-icon" [innerHTML]="v.icon"></span>
+        </div>
+        <h3 class="value-title">{{ v.title }}</h3>
+        <p class="value-desc">{{ v.desc }}</p>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Story Section -->
+<section class="story-section">
+  <div class="story-content">
+    <div class="story-text">
+      <div class="story-badge">قصتنا</div>
+      <h2 class="story-title">كيف بدأت فيورا؟</h2>
+      <p class="story-para">
+        بدأت فيورا عام ٢٠٢٢ بفكرة بسيطة: الفيوم تستحق أن يعرفها العالم. كانت مؤسستنا ليلى تعمل مرشدة سياحية في الفيوم منذ سنوات، وأحبت كيف أن كل زاوية في هذه المحافظة تحمل قصة مختلفة — من حيتان متحجرة عمرها ملايين السنين إلى فخار يدوي ملوّن في قرية تونس.
+      </p>
+      <p class="story-para">
+        فقررت أن تبني منصة رقمية تجمع أفضل المرشدين والتجارب في مكان واحد، لتجعل كل رحلة إلى الفيوم تجربة استثنائية لا تُنسى.
+      </p>
+      <a routerLink="/" class="story-cta-btn">استكشف رحلاتنا</a>
+    </div>
+    <div class="story-image-wrap">
+      <img src="images/tunis_village_hero-442b42.png" alt="قرية تونس الفيوم" class="story-image">
+      <div class="story-img-badge">
+        <span class="badge-num">+2,000</span>
+        <span class="badge-txt">مسافر سعيد</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Team Section -->
+<section class="team-section">
+  <div class="section-heading">
+    <h2 class="section-title">فريقنا</h2>
+    <p class="section-subtitle">الأشخاص الذين يجعلون كل رحلة تجربة لا تُنسى</p>
+  </div>
+  <div class="team-grid">
+    @for (member of team; track member.name) {
+      <div class="team-card">
+        <div class="team-avatar-wrap">
+          <img [src]="member.avatar" [alt]="member.name" class="team-avatar">
+        </div>
+        <div class="team-info">
+          <h3 class="team-name">{{ member.name }}</h3>
+          <span class="team-role">{{ member.role }}</span>
+          <p class="team-bio">{{ member.bio }}</p>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="about-cta-section">
+  <div class="about-cta-box">
+    <h2 class="cta-title">هل أنت مستعد لاكتشاف الفيوم؟</h2>
+    <p class="cta-desc">انضم إلى آلاف المسافرين الذين اكتشفوا سحر الفيوم مع فيورا</p>
+    <div class="cta-buttons">
+      <a routerLink="/" class="cta-btn-primary">ابدأ الاستكشاف الآن</a>
+      <a routerLink="/contact" class="cta-btn-secondary">تواصل معنا</a>
+    </div>
+  </div>
+</section>
