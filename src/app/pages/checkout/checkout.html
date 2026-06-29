@@ -1,0 +1,266 @@
+<div class="checkout-container">
+  
+  <!-- Header -->
+  <section class="checkout-header">
+    <h1 class="checkout-title">إتمام عملية الدفع</h1>
+    <p class="checkout-subtitle">احجز تجربتك في الفيوم بكل أمان وسهولة</p>
+  </section>
+
+  <!-- Checkout Grid (RTL: Left Column = Summary, Right Column = Payment Methods) -->
+  <div class="checkout-grid">
+    
+    <!-- Order Summary (Left Column) -->
+    <aside class="summary-section">
+      <div class="summary-card">
+        <!-- Trip Header Image -->
+        <div class="summary-image-wrapper">
+          <img src="images/checkout_summary-6f0aa8.png" [alt]="trip()?.title" class="summary-image">
+          <div class="summary-image-overlay"></div>
+          <div class="summary-badge">تجربة مختارة</div>
+        </div>
+
+        <div class="summary-body">
+          <h3 class="summary-card-title">ملخص الحجز</h3>
+          
+          <div class="summary-trip-details">
+            <!-- Trip Title & Location -->
+            <div class="summary-detail-row align-top">
+              <svg class="summary-detail-icon text-blue" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" clip-rule="evenodd" />
+              </svg>
+              <div class="summary-text-block">
+                <h4 class="summary-trip-name">{{ trip()?.title }}</h4>
+                <p class="summary-trip-loc">{{ trip()?.location }}</p>
+              </div>
+            </div>
+
+            <!-- Date -->
+            <div class="summary-detail-row">
+              <svg class="summary-detail-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>{{ booking().date }}</span>
+            </div>
+
+            <!-- Travelers -->
+            <div class="summary-detail-row">
+              <svg class="summary-detail-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span>مسافرين عدد ({{ booking().travelers }})</span>
+            </div>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <!-- Pricing details -->
+          <div class="summary-pricing">
+            <div class="pricing-item">
+              <span class="pricing-val">{{ booking().accommodationPrice }} ج.م</span>
+              <span class="pricing-lbl">المبلغ الفرعي</span>
+            </div>
+            <div class="pricing-item">
+              <span class="pricing-val">{{ booking().serviceFee }} ج.م</span>
+              <span class="pricing-lbl">رسوم الخدمة</span>
+            </div>
+            <div class="pricing-item total-item">
+              <div class="total-val-box">
+                <span class="total-curr">ج.م</span>
+                <span class="total-val">{{ booking().totalPrice }}</span>
+              </div>
+              <span class="pricing-lbl font-bold">الإجمالي</span>
+            </div>
+          </div>
+
+          <!-- Final CTA -->
+          <button type="button" class="pay-submit-btn" (click)="submitPayment()">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="btn-lock-icon">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>إتمام الدفع</span>
+          </button>
+
+          <p class="terms-warning">
+            بإتمامك لهذه العملية، أنت توافق على <a href="#" (click)="$event.preventDefault()">شروط الخدمة</a> الخاصة بنا.
+          </p>
+        </div>
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="trust-badges">
+        <div class="badge-item">
+          <svg class="trust-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>حماية كاملة</span>
+        </div>
+        <div class="badge-item">
+          <svg class="trust-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>تأكيد فوري</span>
+        </div>
+        <div class="badge-item">
+          <svg class="trust-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span>دعم متواصل</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Payment Methods (Right Column) -->
+    <main class="payment-methods">
+      <div class="payment-card">
+        <h2 class="payment-card-title">
+          <svg class="card-title-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+          طريقة الدفع
+        </h2>
+
+        <!-- Method list wrapper -->
+        <div class="methods-list">
+          
+          <!-- Credit Card Method -->
+          <div class="method-option" [class.active]="paymentMethod() === 'card'" (click)="selectPaymentMethod('card')">
+            <div class="method-option-header">
+              <div class="checkbox-circle" [class.checked]="paymentMethod() === 'card'">
+                <div class="inner-circle"></div>
+              </div>
+              <div class="method-meta">
+                <span class="method-name">بطاقة ائتمان / خصم مباشر</span>
+                <div class="method-icons">
+                  <div class="card-logo-mini">VISA</div>
+                  <div class="card-logo-mini">MC</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Credit Card Form Content -->
+            @if (paymentMethod() === 'card') {
+              <div class="card-form-expand" (click)="$event.stopPropagation()">
+                <div class="form-row">
+                  <div class="form-control span-full">
+                    <label>اسم صاحب البطاقة</label>
+                    <input 
+                      type="text" 
+                      [ngModel]="cardName()" 
+                      (ngModelChange)="cardName.set($event)" 
+                      placeholder="الاسم كما هو مكتوب على البطاقة" 
+                      class="checkout-input">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-control span-full">
+                    <label>رقم البطاقة</label>
+                    <div class="card-number-wrapper">
+                      <input 
+                        type="text" 
+                        [ngModel]="cardNumber()" 
+                        (input)="onCardNumberInput($event)"
+                        placeholder="0000 0000 0000 0000" 
+                        class="checkout-input ltr-input align-left">
+                      <svg class="input-card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-row split-row">
+                  <div class="form-control">
+                    <label>تاريخ الانتهاء</label>
+                    <input 
+                      type="text" 
+                      [ngModel]="cardExpiry()" 
+                      (input)="onExpiryInput($event)"
+                      placeholder="شهر / سنة (MM/YY)" 
+                      class="checkout-input ltr-input align-center">
+                  </div>
+                  <div class="form-control">
+                    <label>رمز التحقق (CVV)</label>
+                    <input 
+                      type="password" 
+                      [ngModel]="cardCvv()" 
+                      (input)="onCvvInput($event)"
+                      placeholder="***" 
+                      class="checkout-input ltr-input align-center">
+                  </div>
+                </div>
+
+                <div class="secure-payment-footer">
+                  <svg class="secure-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M12 1.5a5.25 5.25 0 00-5.25 5.25v3a3 3 0 00-3 3v6.75a3 3 0 003 3h10.5a3 3 0 003-3v-6.75a3 3 0 00-3-3v-3c0-2.9-2.35-5.25-5.25-5.25zm3.75 8.25v-3a3.75 3.75 0 10-7 0v3h7z" clip-rule="evenodd" />
+                  </svg>
+                  <span>دفع مشفر وآمن بالكامل</span>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Digital Wallet Method -->
+          <div class="method-option" [class.active]="paymentMethod() === 'wallet'" (click)="selectPaymentMethod('wallet')">
+            <div class="method-option-header">
+              <div class="checkbox-circle" [class.checked]="paymentMethod() === 'wallet'">
+                <div class="inner-circle"></div>
+              </div>
+              <div class="method-meta">
+                <span class="method-name">المحافظ الإلكترونية</span>
+                <p class="method-desc">فودافون كاش، إنستا باي، إلخ</p>
+              </div>
+            </div>
+
+            @if (paymentMethod() === 'wallet') {
+              <div class="wallet-form-expand" (click)="$event.stopPropagation()">
+                <p class="wallet-instructions">
+                  بعد الضغط على "إتمام الدفع"، سيتم إعادة توجيهك إلى شاشة الدفع الآمن الخاصة بمحفظتك لإدخال رقم الهاتف والرقم السري وتأكيد الحجز.
+                </p>
+                <div class="form-control">
+                  <label>رقم المحفظة (رقم الهاتف المحمول)</label>
+                  <input type="tel" placeholder="01xxxxxxxxx" class="checkout-input ltr-input align-left">
+                </div>
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<!-- Success Overlay Popup Dialog -->
+@if (isSuccess()) {
+  <div class="success-overlay">
+    <div class="success-card">
+      <div class="success-checkmark-wrapper">
+        <svg class="success-checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <h2 class="success-title">تم الحجز بنجاح!</h2>
+      <p class="success-message">تمت عملية الدفع وتأكيد حجزك لرحلة <strong>{{ trip()?.title }}</strong>.</p>
+      
+      <div class="success-booking-summary">
+        <div class="summary-line">
+          <span class="sum-val">{{ booking().date }}</span>
+          <span class="sum-lbl">التاريخ:</span>
+        </div>
+        <div class="summary-line">
+          <span class="sum-val">{{ booking().travelers }}</span>
+          <span class="sum-lbl">عدد الأفراد:</span>
+        </div>
+        <div class="summary-line">
+          <span class="sum-val color-green">{{ booking().totalPrice }} ج.م</span>
+          <span class="sum-lbl">الإجمالي المدفوع:</span>
+        </div>
+      </div>
+
+      <p class="success-redirect-note">سيتم توجيهك إلى الصفحة الرئيسية تلقائياً خلال ثوانٍ...</p>
+      <a routerLink="/" class="success-home-btn" (click)="isSuccess.set(false)">الذهاب للملف الرئيسي الآن</a>
+    </div>
+  </div>
+}

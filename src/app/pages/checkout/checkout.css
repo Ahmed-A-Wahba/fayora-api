@@ -1,0 +1,669 @@
+.checkout-container {
+  padding: 6rem 8% 4rem;
+  box-sizing: border-box;
+}
+
+.checkout-header {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.checkout-title {
+  font-family: 'Cairo', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+}
+
+.checkout-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Grid Layout */
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+
+@media (min-width: 992px) {
+  .checkout-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .payment-methods {
+    grid-column: span 8;
+    order: 1; /* In RTL, payment form on the right */
+  }
+
+  .summary-section {
+    grid-column: span 4;
+    order: 2; /* In RTL, summary card on the left */
+  }
+}
+
+/* Left Column - Summary Card */
+.summary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.summary-card {
+  background-color: var(--bg-card);
+  border: 1px solid rgba(254, 208, 27, 0.2);
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: var(--shadow-premium);
+}
+
+.summary-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 192px;
+}
+
+.summary-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.summary-image-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.summary-badge {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  background-color: var(--accent-amber);
+  color: var(--accent-amber-text);
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 4.5px 12px;
+  border-radius: 9999px;
+}
+
+[dir="rtl"] .summary-badge {
+  right: auto;
+  left: 16px;
+}
+
+.summary-body {
+  padding: 32px;
+}
+
+.summary-card-title {
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 24px 0;
+  text-align: right;
+}
+
+.summary-trip-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.summary-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-primary);
+  font-size: 1rem;
+  text-align: right;
+}
+
+.summary-detail-row.align-top {
+  align-items: flex-start;
+}
+
+.summary-detail-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--secondary);
+  flex-shrink: 0;
+}
+
+.summary-detail-icon.text-blue {
+  color: var(--primary);
+  margin-top: 2px;
+}
+
+.summary-text-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summary-trip-name {
+  font-family: 'Cairo', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.summary-trip-loc {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin: 0;
+}
+
+.summary-divider {
+  height: 1px;
+  background-color: var(--border-light);
+  width: 100%;
+  margin: 24px 0;
+}
+
+.summary-pricing {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.pricing-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pricing-lbl {
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.pricing-lbl.font-bold {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pricing-val {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.total-item {
+  margin-top: 8px;
+  border-top: 1px solid var(--border-light);
+  padding-top: 16px;
+}
+
+.total-val-box {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.total-curr {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.total-val {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.pay-submit-btn {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding: 16px 0;
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  box-shadow: 0px 4px 10px rgba(56, 189, 248, 0.25);
+  transition: all 0.3s ease;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pay-submit-btn:hover {
+  background-color: var(--secondary);
+  box-shadow: 0px 8px 15px rgba(0, 102, 138, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-lock-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.terms-warning {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin: 16px 0 0 0;
+  line-height: 1.4;
+}
+
+.terms-warning a {
+  color: var(--secondary);
+  text-decoration: underline;
+}
+
+/* Trust Badges */
+.trust-badges {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 16px;
+  background-color: var(--bg-card);
+  border-radius: 20px;
+  border: 1px solid var(--border-light);
+  opacity: 0.7;
+}
+
+.badge-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.trust-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--secondary);
+}
+
+/* Right Column - Payment Forms */
+.payment-methods {
+  align-self: start;
+}
+
+.payment-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 32px;
+  padding: 32px;
+  box-shadow: var(--shadow-premium);
+}
+
+.payment-card-title {
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 32px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: right;
+}
+
+.card-title-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--secondary);
+}
+
+.methods-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.method-option {
+  border: 1px solid var(--border-light);
+  border-radius: 24px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: var(--bg-card);
+}
+
+.method-option:hover {
+  border-color: var(--primary);
+}
+
+.method-option.active {
+  border-color: var(--primary);
+  background-color: #F5FAFF;
+  border-width: 2px;
+  padding: 23px; /* visual fix for 2px border */
+}
+
+.method-option-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.checkbox-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.checkbox-circle.checked {
+  border-color: var(--primary);
+}
+
+.inner-circle {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--primary);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.checkbox-circle.checked .inner-circle {
+  opacity: 1;
+}
+
+.method-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-grow: 1;
+}
+
+.method-name {
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.method-desc {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin: 4px 0 0 0;
+}
+
+.method-icons {
+  display: flex;
+  gap: 8px;
+}
+
+.card-logo-mini {
+  background-color: var(--border-light);
+  color: var(--text-light);
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+/* Card Form Expansion */
+.card-form-expand {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-top: 1px solid var(--border-light);
+  padding-top: 20px;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.form-row.split-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: right;
+}
+
+.form-control label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.checkout-input {
+  width: 100%;
+  padding: 14px 20px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 1rem;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  background-color: var(--bg-card);
+  box-sizing: border-box;
+  color: var(--text-primary);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.checkout-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+}
+
+.ltr-input {
+  direction: ltr;
+}
+
+.align-left {
+  text-align: left;
+}
+
+.align-center {
+  text-align: center;
+}
+
+.card-number-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.input-card-icon {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--text-light);
+}
+
+.secure-payment-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin-top: 8px;
+  justify-content: flex-end;
+}
+
+.secure-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Wallet details expanding */
+.wallet-form-expand {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-top: 1px solid var(--border-light);
+  padding-top: 20px;
+  text-align: right;
+}
+
+.wallet-instructions {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Success Overlay */
+.success-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.success-card {
+  background-color: var(--bg-card);
+  border-radius: 32px;
+  padding: 40px;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@keyframes scaleIn {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.success-checkmark-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background-color: rgba(34, 197, 94, 0.1);
+  color: #22C55E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.success-checkmark {
+  width: 48px;
+  height: 48px;
+}
+
+.success-title {
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+}
+
+.success-message {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0 0 24px 0;
+}
+
+.success-booking-summary {
+  background-color: var(--bg-primary);
+  border-radius: 20px;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.sum-lbl {
+  color: var(--text-light);
+  font-weight: 700;
+}
+
+.sum-val {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.sum-val.color-green {
+  color: #16A34A;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.success-redirect-note {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin: 0 0 20px 0;
+}
+
+.success-home-btn {
+  text-decoration: none;
+  font-family: 'Cairo', sans-serif;
+  background-color: var(--primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  padding: 12px 32px;
+  border-radius: 9999px;
+  transition: background-color 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.success-home-btn:hover {
+  background-color: var(--secondary);
+}

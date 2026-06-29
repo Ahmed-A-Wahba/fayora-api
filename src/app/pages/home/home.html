@@ -1,0 +1,143 @@
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-bg-container">
+    <img src="images/hero-457f20.png" alt="صحراء الفيوم وبحيراتها" class="hero-image">
+    <div class="hero-overlay"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span>اكتشف سحر الفيوم</span>
+    </div>
+    <h1 class="hero-title">
+      حيث تلتقي الصحراء<br>باللون الأزرق العميق
+    </h1>
+    <p class="hero-subtitle">
+      جرّب مغامرات الفيوم الأصيلة—من حيتان وادي الحيتان ما قبل التاريخ إلى الروح الفنية لقرية تونس.
+    </p>
+    <button class="hero-cta-btn" (click)="selectCategory('all')">
+      ابدأ الاستكشاف
+    </button>
+  </div>
+</section>
+
+<!-- Content Section -->
+<section class="trips-section">
+  <!-- Section Title & Filters -->
+  <div class="section-header">
+    <h2 class="section-title">رحلات استكشاف الفيوم</h2>
+    <p class="section-subtitle">ابحث عن رحلتك القادمة من بين مجموعتنا المختارة من المغامرات والجولات السياحية</p>
+  </div>
+
+  <div class="filter-search-container">
+    <!-- Filter Pills -->
+    <div class="filter-pills">
+      <button 
+        [class.active]="selectedCategory() === 'all'" 
+        (click)="selectCategory('all')" 
+        class="filter-pill">
+        الكل
+      </button>
+      <button 
+        [class.active]="selectedCategory() === 'day-trip'" 
+        (click)="selectCategory('day-trip')" 
+        class="filter-pill">
+        رحلات يوم واحد
+      </button>
+      <button 
+        [class.active]="selectedCategory() === 'multi-day'" 
+        (click)="selectCategory('multi-day')" 
+        class="filter-pill">
+        رحلات عدة أيام
+      </button>
+    </div>
+
+    <!-- Inline Search inside page for easy access -->
+    <div class="inline-search">
+      <input 
+        type="text" 
+        [ngModel]="searchQuery()" 
+        (ngModelChange)="searchQuery.set($event)" 
+        placeholder="بحث عن رحلات بالاسم أو الموقع..."
+        class="search-input-field">
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Trips Grid -->
+  @if (filteredTrips().length > 0) {
+    <div class="trip-grid">
+      @for (trip of filteredTrips(); track trip.id) {
+        <div class="trip-card" (click)="goToDetails(trip.id)">
+          <div class="card-image-wrapper">
+            <img [src]="trip.cardImage" [alt]="trip.title" class="card-image">
+            @if (trip.tag) {
+              <div class="card-badge" [ngClass]="trip.tagColor || 'gold'">
+                {{ trip.tag }}
+              </div>
+            }
+            <button 
+              class="fav-button" 
+              [class.favorited]="isFavorite(trip.id)"
+              (click)="toggleFavorite($event, trip.id)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="heart-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+              </svg>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-duration">{{ trip.duration }}</span>
+              <span class="card-location">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="loc-icon">
+                  <path fill-rule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" clip-rule="evenodd" />
+                </svg>
+                {{ trip.location }}
+              </span>
+            </div>
+            <h3 class="card-title">{{ trip.title }}</h3>
+            <div class="card-footer">
+              <span class="card-cta">عرض التفاصيل</span>
+              <div class="card-price-container">
+                <span class="price-label">تبدأ من</span>
+                <div class="price-value-row">
+                  <span class="price-value">{{ trip.priceUsd }}$</span>
+                  <span class="price-unit">/ للشخص</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="empty-trips-state">
+      <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="M21 21l-4.3-4.3"></path>
+      </svg>
+      <p class="empty-text">لم نجد أي رحلات تطابق بحثك حالياً.</p>
+      <button class="reset-filter-btn" (click)="searchQuery.set(''); selectCategory('all')">عرض جميع الجولات</button>
+    </div>
+  }
+</section>
+
+<!-- Partnerships Section -->
+<section class="partnerships-section">
+  <div class="partnership-box">
+    <div class="partnership-info">
+      <h2 class="partnership-title">روّج لعملك مع فيورا</h2>
+      <p class="partnership-desc">
+        هل أنت شركة سياحية أو بائع محلي؟ وسّع نطاق وصولك من خلال عرض رحلاتك الفريدة على منصتنا. اضغط أدناه للتواصل معنا على واتساب للحصول على تفاصيل الشراكة.
+      </p>
+    </div>
+    <a href="https://wa.me/201000000000" target="_blank" class="partnership-btn">
+      <span>استفسارات الموردين - تواصل معنا عبر واتساب</span>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="whatsapp-icon">
+        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.503-5.731-1.455L0 24zm6.59-3.771c1.62.96 3.208 1.488 4.883 1.489 5.501 0 9.976-4.473 9.98-9.975.002-2.666-1.033-5.172-2.915-7.056C16.66 2.802 14.159 1.765 11.5 1.765c-5.507 0-9.98 4.473-9.984 9.977-.001 1.785.49 3.513 1.42 5.085L1.933 21.93l5.225-1.371c-.18.1-.302.18-.51.17z"/>
+      </svg>
+    </a>
+  </div>
+</section>

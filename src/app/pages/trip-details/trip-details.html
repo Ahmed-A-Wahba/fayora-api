@@ -1,0 +1,202 @@
+@if (trip()) {
+  <div class="details-container">
+    <!-- Main Content Grid (RTL: Sidebar on Left, Content on Right) -->
+    <div class="details-grid">
+      
+      <!-- Left Column (40%) - Sticky Booking Card -->
+      <aside class="booking-sidebar">
+        <div class="booking-card">
+          <!-- Price Header -->
+          <div class="booking-header">
+            <span class="booking-price-label">تبدأ من</span>
+            <div class="booking-price-row">
+              <span class="booking-price-value">{{ basePrice() }} ج.م</span>
+              <span class="booking-price-unit">/ للفرد</span>
+            </div>
+          </div>
+
+          <!-- Booking Form -->
+          <form class="booking-form" (submit)="submitBooking(); $event.preventDefault()">
+            <!-- Date Input -->
+            <div class="form-group border-field">
+              <div class="form-field-header">
+                <span class="form-field-title">التاريخ</span>
+                <svg class="form-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <input 
+                type="date" 
+                [ngModel]="selectedDate()" 
+                (ngModelChange)="selectedDate.set($event)" 
+                name="bookingDate"
+                class="booking-date-picker" 
+                required>
+            </div>
+
+            <!-- Guests Counter -->
+            <div class="form-group border-field">
+              <div class="form-field-header">
+                <span class="form-field-title">المسافرين</span>
+                <svg class="form-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              </div>
+              <div class="guests-counter-row">
+                <button type="button" class="counter-btn" (click)="decrementGuests()">-</button>
+                <span class="guests-count-display">{{ guestsCount() }} مسافر</span>
+                <button type="button" class="counter-btn" (click)="incrementGuests()">+</button>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="book-now-btn">
+              احجز الآن
+            </button>
+          </form>
+
+          <p class="no-charge-note">لن يتم خصم أي مبالغ الآن</p>
+
+          <div class="booking-separator"></div>
+
+          <!-- Price Breakdown -->
+          <div class="price-breakdown">
+            <div class="breakdown-row">
+              <span class="breakdown-value">{{ accommodationPrice() }} ج.م</span>
+              <span class="breakdown-label">الإقامة ({{ guestsCount() }} مسافرين)</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-value">{{ serviceFee() }} ج.م</span>
+              <span class="breakdown-label">رسوم الخدمة (15%)</span>
+            </div>
+            
+            <div class="breakdown-total-separator"></div>
+            
+            <div class="breakdown-total-row">
+              <span class="breakdown-total-value">{{ totalPrice() }} ج.م</span>
+              <span class="breakdown-total-label">الإجمالي</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Column (60%) - Details (Main Content) -->
+      <main class="details-content">
+        <!-- Hero Gallery Container -->
+        <section class="gallery-wrapper">
+          <div class="gallery-main-image-box">
+            <img [src]="trip()?.favImage" [alt]="trip()?.title" class="gallery-main-image">
+            <div class="gallery-nav-overlay">
+              <button class="gallery-arrow prev" (click)="prevImage()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button class="gallery-arrow next" (click)="nextImage()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+            <!-- Floating Actions -->
+            <div class="gallery-floating-actions">
+              <button class="gallery-action-btn" [class.fav]="isFavorite()" (click)="toggleFavorite()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="heart-icon">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                </svg>
+              </button>
+              <button class="gallery-action-btn share-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 10.742l5.053-2.526m0 7.618l-5.053-2.526M19 12a3 3 0 11-6 0 3 3 0 016 0zm-11 5a3 3 0 11-6 0 3 3 0 016 0zM7 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+            </div>
+            <!-- Image Counter -->
+            <div class="gallery-counter">
+              <span>{{ currentImageIndex() }}/{{ totalImagesCount }}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Title Section -->
+        <section class="title-section">
+          <h1 class="trip-details-title">{{ trip()?.title }}</h1>
+          <div class="trip-details-location">
+            <svg class="location-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path fill-rule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" clip-rule="evenodd" />
+            </svg>
+            <span>{{ trip()?.location }}</span>
+          </div>
+        </section>
+
+        <div class="details-divider"></div>
+
+        <!-- Organizer Profile -->
+        @if (trip()?.organizer) {
+          <section class="organizer-section">
+            <div class="organizer-profile">
+              <img [src]="trip()?.organizer?.avatar" [alt]="trip()?.organizer?.name" class="organizer-avatar">
+              <div class="organizer-meta">
+                <h4 class="organizer-name">بتنظيم: {{ trip()?.organizer?.name }}</h4>
+                <div class="organizer-badge-container">
+                  <svg class="badge-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" />
+                  </svg>
+                  <span>{{ trip()?.organizer?.badge }}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        }
+
+        <div class="details-divider"></div>
+
+        <!-- About / Description -->
+        <section class="description-section">
+          <h3 class="details-section-title">عن هذه الرحلة</h3>
+          <p class="details-description-text">{{ trip()?.description }}</p>
+        </section>
+
+        <!-- Features Grid -->
+        @if (trip()?.features && trip()!.features!.length > 0) {
+          <section class="features-section">
+            <h3 class="details-section-title">ما تقدمه هذه الرحلة</h3>
+            <div class="features-grid">
+              @for (feature of trip()?.features; track feature) {
+                <div class="feature-item">
+                  <div class="feature-icon-wrapper">
+                    <!-- Icon placeholder or map -->
+                    <svg class="feature-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <span class="feature-name">{{ feature }}</span>
+                </div>
+              }
+            </div>
+            <a href="#" (click)="$event.preventDefault()" class="show-all-features-link">عرض جميع الميزات</a>
+          </section>
+        }
+
+        <!-- Location Map Section -->
+        <section class="map-section">
+          <h3 class="details-section-title">الموقع</h3>
+          <div class="map-container">
+            <img src="images/faiyum_map-70cdcf.png" alt="خريطة الفيوم" class="map-image">
+            <div class="map-overlay"></div>
+            <!-- Custom Location Marker -->
+            <div class="map-marker-container">
+              <div class="map-marker-pulse"></div>
+              <div class="map-marker">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="marker-icon">
+                  <path fill-rule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" clip-rule="evenodd" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+    </div>
+  </div>
+}
