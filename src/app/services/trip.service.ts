@@ -2,7 +2,7 @@ import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, of } from 'rxjs';
 
-const API_BASE = 'http://localhost:5176/api';
+const API_BASE = 'https://fayoraapi.runasp.net/';
 
 export interface Trip {
   id: string;
